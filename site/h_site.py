@@ -526,7 +526,7 @@ for b in builds:
         gd = {'rel': [x['label'] for x in upto[-6:]], 'against': against, 'rows': game_rows(b, against, upto)}
         page('release.html', rel, title=b['label'], nav='releases',
              b={'name': b['label'], 'file': b['name'], 'date': b['day'], 'sha': b['sha7'],
-                'harness': f"harness {b['applied']} of {PATCHES} patches" + (', no anti-aliasing setting' if 'msaa' in b['absent'] else '')},
+                'harness': 'harness ' + (f"{b['applied']} of {PATCHES}" if b['applied'] < PATCHES else str(b['applied'])) + ' patches' + (', no anti-aliasing setting' if 'msaa' in b['absent'] else '')},
              against=LABEL.get(against, against) if against else None, default_against=prev['name'] if prev else '',
              against_options=[LABEL.get(a, a) for a in opts], kpis=kpis, broke=cases, broke_shown=cases[:30], platforms=plats,
              hist=hist, hist_n=hn, hist_aria=aria, hist_releases=[x['label'] for x in upto[-6:]],

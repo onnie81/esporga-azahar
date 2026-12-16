@@ -117,7 +117,8 @@ time and its ratio to the anchor, with a 95% bootstrap interval.
 `python3 harness/h_job.py <job id> <slot>` runs one job once, without the anchor.
 
 To stop: create `$REGRESS_DIR/_stop` and the workers exit when the queue is empty, or run
-`python3 harness/stop_workers.py` to stop them and their runs now.
+`python3 harness/stop_workers.py` to stop them and their runs now. It stops only the workers of the same
+`REGRESS_DIR`; `--dry` lists them.
 
 ## Database
 
