@@ -25,7 +25,7 @@ def replay(h, rom, w, d, frames=7200, every=300):
         return 'keys reach the goldens: 0 of 0'
     last = max(goldens)
     keys = [k.strip() for k in open(os.path.join(w, 'keys.txt')) if k.strip()]
-    holds = [x for x in range(FIRST_HOLD, frames + 1, every) if x <= last]
+    holds = [x for x in list(range(FIRST_HOLD, frames + 1, every)) + [frames + 60] if x <= last]
     os.makedirs(os.path.join(r, 'states'), exist_ok=True)
     h.run(rom, last + 2, env={'AZAHAR_KEYS': ','.join(keys), 'AZAHAR_HOLDS': ','.join(map(str, holds)),
                               'AZAHAR_EXPLORE': f'0,120,{frames},0', 'AZAHAR_STATE_DIR': os.path.join(r, 'states'),
