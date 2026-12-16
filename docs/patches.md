@@ -50,5 +50,6 @@ there. `build/build_core.sh` applies the first two groups and any extras you nam
 |---|---|---|
 | `p_d_stall` | After `p_h_wprof`: writes `wprof.txt` once when no frame has started for that long. | `AZAHAR_WPROF_STALL_MS` |
 | `p_d_gtrace` | Timestamps of the handoffs between the guest and the GPU thread, frames 100 to 300, and per-thread scheduler counters, in `trace.txt`. For trees with the GPU thread. | `AZAHAR_TRACE` |
+| `p_d_spinlog` | Every window of the GPU queue's spin rule in the log: whether the guest spun, the GPU thread's run queue wait and wakes, the window length. For trees with that rule. | `AZAHAR_GPU_STATS` |
 
 `p_h_perf`, `p_h_prof`, `p_h_wprof` and `p_d_gtrace` write beside `AZAHAR_PERF_LOG`.
