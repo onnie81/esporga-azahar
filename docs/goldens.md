@@ -107,7 +107,7 @@ of the configurations. `rewind frame=<n>` drops the frames from `<n>` on, after 
 |---|---|
 | `title` | Title, by default the ROM file name without its extension. |
 | `rom` | ROM file path relative to the ROM folder. |
-| `rom_sha256`, `rom_sha1`, `rom_size` | Of the ROM file. The Esporga server sends these with a job, and devices find the game in their own ROM folders by them. |
+| `rom_sha256`, `rom_sha1`, `rom_size` | Of the ROM file. The Esporga server identifies the game by them. Its ROM folder holds your own dumps, and it sends a dump to the devices that need it. |
 | `rom_title_id` | 16 hex digits, for CCI and CXI dumps. |
 | `rom_usize` | Uncompressed size, for Z3DS-compressed dumps. |
 | `core` | `sha`, `ref`, `date`, `patches_applied` from the core's `build.json`, and the core's `sha256`. |
