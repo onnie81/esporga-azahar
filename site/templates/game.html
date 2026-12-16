@@ -1,0 +1,70 @@
+{# Copyright © 2026 Danele Murua
+   SPDX-License-Identifier: MIT -#}
+{% extends "base.html" %}
+{% set ck %}<svg class="ck" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>{% endset %}
+{% block main %}
+<div class="head">
+  <div class="t">
+    <nav aria-label="Breadcrumb" class="crumb"><a href="{{ root }}index.html">Releases</a> › <a id="crumbbuild" href="{{ root }}r/{{ default_build }}.html">{{ default_build_label }}</a> › {{ short }}</nav>
+    <h1>{{ title }}</h1>
+    <span class="sub">{{ info }}</span>
+  </div>
+  <div class="row">
+    <label class="field">Build<input id="gbuild" list="gbuilds" value="{{ default_build_label }}" style="width:160px"></label>
+    <label class="field">Platform<input id="gplat" list="gplats" value="NVIDIA" style="width:160px"></label>
+  </div>
+  <datalist id="gbuilds">{% for bl in build_labels %}<option value="{{ bl }}"></option>{% endfor %}</datalist>
+  <datalist id="gplats"><option value="NVIDIA"></option><option value="lavapipe"></option><option value="Adreno 740"></option><option value="Mali-G610"></option></datalist>
+</div>
+
+<div role="tablist" aria-label="State" class="row" style="gap:8px" id="tabs">
+  {% for s in states %}<button role="tab" type="button" class="btn" data-frame="{{ s.frame }}" aria-selected="false">{{ ck }}State {{ s.frame }} <span class="st"></span></button>{% endfor %}
+</div>
+
+<section class="card pad" style="gap:14px">
+  <div class="row" style="gap:16px 28px">
+    <div role="group" aria-label="Configuration" style="display:flex;flex-direction:column;gap:4px">
+      <span class="grp-l">Configuration</span>
+      <div class="row" style="gap:6px" id="confs">
+        <button type="button" class="btn" data-conf="x1">{{ ck }}1×</button>
+        <button type="button" class="btn" data-conf="x2">{{ ck }}2×</button>
+        <button type="button" class="btn" data-conf="msaa4">{{ ck }}4× MSAA</button>
+      </div>
+    </div>
+    <div role="group" aria-label="Frame" style="display:flex;flex-direction:column;gap:4px">
+      <span class="grp-l">Frame after the load</span>
+      <div class="row" style="gap:6px" id="frames">
+        <button type="button" class="btn" data-n="10">{{ ck }}10</button>
+        <button type="button" class="btn on" data-n="40">{{ ck }}40</button>
+      </div>
+    </div>
+    <div style="flex:1 1 260px;display:flex;flex-direction:column;gap:2px;align-items:flex-end;text-align:right">
+      <span id="dmain" style="font-size:16px;font-weight:700"></span>
+      <span id="dsub" style="font-size:13px;color:#374151"></span>
+    </div>
+  </div>
+  <div class="pics" id="pics"></div>
+</section>
+
+<section class="two">
+  <div class="card pad" style="gap:10px">
+    <h2 id="histtitle"></h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th class="stick">Build</th>{% for c in cells %}<th>{{ c.label }}</th>{% endfor %}<th class="r">NVIDIA 1× ms</th></tr></thead>
+        <tbody id="histbody"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card pad" style="gap:8px">
+    <h2 id="charttitle"></h2>
+    <div class="chart"><div class="y" id="chy"></div><svg id="chart" viewBox="0 0 400 200" width="100%" height="100%" preserveAspectRatio="none" role="img"></svg></div>
+    <div class="chart-x" id="chx"></div>
+    <div class="row" style="gap:4px 16px;font-size:13px;color:#374151;align-items:center">
+      {% if keys %}<span>Keys to the states: <a href="{{ keys }}" class="tap">keys.txt</a> · {{ key_count }} inputs</span>{% endif %}
+      {% if explore %}<a href="{{ explore }}" class="tap">Exploration pictures</a>{% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block data %}<script type="application/json" id="gamedata">{{ gamedata|safe }}</script>{% endblock %}

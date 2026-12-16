@@ -1,0 +1,56 @@
+{# Copyright © 2026 Danele Murua
+   SPDX-License-Identifier: MIT -#}
+{% extends "base.html" %}
+{% block main %}
+<div class="row" style="align-items:baseline;gap:8px 20px">
+  <h1 style="font-size:26px">Releases</h1>
+  <span class="sub">{{ n_states }} states · {{ n_games }} games · 4 platforms · 6 configurations{% if since %} · since {{ since }}{% endif %}</span>
+</div>
+<section class="cards3">
+  {% if master %}
+  <div class="card mini">
+    <span class="l">master · <span class="mono">{{ master.sha }}</span> · {{ master.date }} · NVIDIA 1×</span>
+    <span class="big">{{ master.exact }} <small>of {{ master.of }} exact</small></span>
+    <span class="s">{{ master.line }}</span>
+  </div>
+  {% endif %}
+  {% for sp in sparks %}
+  <div class="card mini">
+    <span class="l">{{ sp.label }}</span>
+    <svg viewBox="0 0 300 64" width="100%" height="64" preserveAspectRatio="none" role="img" aria-label="{{ sp.aria }}">
+      <line x1="0" y1="60" x2="300" y2="60" stroke="#E5E7EB"></line>
+      <polyline points="{{ sp.points }}" fill="none" stroke="#334155" stroke-width="2" vector-effect="non-scaling-stroke"></polyline>
+    </svg>
+    <span class="ends"><span>{{ sp.first }}</span><span>{{ sp.last }}</span></span>
+  </div>
+  {% endfor %}
+</section>
+<section class="card scroll">
+  <table>
+    <thead>
+      <tr>
+        <th class="stick" rowspan="2" style="vertical-align:bottom">Build</th>
+        <th colspan="3" class="grp">Against the build below, all configurations</th>
+        <th colspan="4" class="grp">Exact match, of {{ n_states }}</th>
+        <th colspan="2" class="grp">Ran, nothing drawn</th>
+        <th rowspan="2" style="vertical-align:bottom">Date</th>
+        <th rowspan="2" style="vertical-align:bottom">Commit</th>
+      </tr>
+      <tr><th>Fixed</th><th>Broke</th><th>Frame time, NVIDIA 1×</th>{% for c in cells[:4] %}<th>{{ c.label }}</th>{% endfor %}{% for c in cells[4:] %}<th>{{ c.label }}</th>{% endfor %}</tr>
+    </thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td class="stick">{% if r.link %}<a href="{{ r.link }}" class="b">{{ r.name }}</a>{% else %}<span class="b">{{ r.name }}</span>{% endif %}{% if r.badge %} <span class="badge">{{ r.badge }}</span>{% endif %}</td>
+        <td class="b {{ r.fixed_cls }}">{{ r.fixed }}</td>
+        <td class="b {{ r.broke_cls }}">{{ r.broke }}</td>
+        <td><span class="mono" style="font-size:13px">{{ r.ms }}</span> <span class="d {{ r.d_cls }}">{{ r.d }}</span></td>
+        {% for c in r.cells %}<td><span class="b {{ c.cls }}">{{ c.n }}</span> <span class="d {{ c.d_cls }}">{{ c.d }}</span></td>{% endfor %}
+        <td class="grey">{{ r.date }}</td>
+        <td class="mono grey" style="font-size:13px">{{ r.sha }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

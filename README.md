@@ -1,7 +1,8 @@
 # esporga-azahar
 
-Harness patches for the Azahar libretro core, a script that builds the patched core, and the pipeline that makes the
-golden save states and pictures Esporga tests cores against.
+Harness patches for the Azahar libretro core, a script that builds the patched core, the pipeline that makes the
+golden save states and pictures Esporga tests cores against, and the regression harness that tests every Azahar
+release and master against them.
 
 The patches change a checkout of [Azahar](https://github.com/azahar-emu/azahar). A core built from it is Azahar and
 is licensed under the GPLv3 or later, like Azahar. The scripts in this repository are MIT licensed.
@@ -13,6 +14,8 @@ is licensed under the GPLv3 or later, like Azahar. The scripts in this repositor
 | `patches/` | One script per change to the Azahar tree. See [docs/patches.md](docs/patches.md). |
 | `build/build_core.sh` | Builds the patched core for Linux x86_64, Android arm64-v8a or Windows x86_64. |
 | `goldens/` | Exploration, choice of states, goldens, key replay and manifest. See [docs/goldens.md](docs/goldens.md). |
+| `harness/` | Upstream monitor, job queue, workers and results database. See [docs/harness.md](docs/harness.md). |
+| `site/` | Static website of the harness results. |
 | `tests/homebrew.sh` | The golden pipeline on a public-domain homebrew. |
 
 ## Building a core
@@ -56,6 +59,17 @@ python3 goldens/batch.py --runner esporga_runner --core out/linux/azahar_libretr
 
 It needs Python 3 with numpy and Pillow, and a Vulkan device. [docs/goldens.md](docs/goldens.md) describes the
 method, the key files for games with hard menus, and the golden directory and manifest format.
+
+## Regression harness
+
+```
+python3 harness/h_monitor.py --loop 3600
+WORKER_CPUS=40-52 python3 harness/h_worker.py 1
+```
+
+The monitor builds each new release and master once a week and queues their jobs; workers play the golden states in
+the runner and store the results. It needs Python 3 with numpy, Pillow and jinja2. [docs/harness.md](docs/harness.md)
+describes the settings, the platforms, the database and how to serve the site.
 
 ## Checking it
 

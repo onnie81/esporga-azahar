@@ -1,0 +1,32 @@
+{# Copyright © 2026 Danele Murua
+   SPDX-License-Identifier: MIT -#}
+{% extends "base.html" %}
+{% set ck %}<svg class="ck" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>{% endset %}
+{% block main %}
+<h1 style="font-size:26px">Compare</h1>
+<form class="row" onsubmit="return false">
+  <label class="field">From<input id="cfrom" list="cbuilds" style="width:180px"></label>
+  <label class="field">To<input id="cto" list="cbuilds" style="width:180px"></label>
+  <label class="field">Game<input id="cgame" list="allgames" placeholder="All" style="width:260px"></label>
+  <datalist id="cbuilds">{% for bl in build_labels %}<option value="{{ bl }}"></option>{% endfor %}</datalist>
+</form>
+<section class="kpis" id="ckpis"></section>
+<div class="head">
+  <fieldset style="border:0;padding:0;margin:0;display:flex;gap:8px;flex-wrap:wrap" id="chips">
+    <legend class="grp-l" style="padding:0 0 4px">Show</legend>
+    <button type="button" class="btn chip on" data-k="broke" aria-pressed="true">{{ ck }}Broke <span class="n"></span></button>
+    <button type="button" class="btn chip on" data-k="fixed" aria-pressed="true">{{ ck }}Fixed <span class="n"></span></button>
+    <button type="button" class="btn chip on" data-k="slower" aria-pressed="true">{{ ck }}Slower <span class="n"></span></button>
+    <button type="button" class="btn chip on" data-k="faster" aria-pressed="true">{{ ck }}Faster <span class="n"></span></button>
+    <button type="button" class="btn chip" data-k="failing" aria-pressed="false">{{ ck }}Failing <span class="n"></span></button>
+  </fieldset>
+  <span class="grey" style="font-size:13px" id="cshown"></span>
+</div>
+<section class="card scroll">
+  <table>
+    <thead><tr><th class="stick">Game</th><th>Change</th><th>Platform</th><th>State</th><th id="cha"></th><th id="chb"></th><th>First build</th></tr></thead>
+    <tbody id="cbody"></tbody>
+  </table>
+</section>
+{% endblock %}
+{% block data %}<script type="application/json" id="cdata">{{ cdata|safe }}</script>{% endblock %}

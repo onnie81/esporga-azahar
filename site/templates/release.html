@@ -1,0 +1,129 @@
+{# Copyright © 2026 Danele Murua
+   SPDX-License-Identifier: MIT -#}
+{% extends "base.html" %}
+{% set ck %}<svg class="ck" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>{% endset %}
+{% block main %}
+<div class="head">
+  <div class="t">
+    <nav aria-label="Breadcrumb" class="crumb"><a href="{{ root }}index.html">Releases</a> › {{ b.name }}</nav>
+    <h1>{{ b.name }}</h1>
+    <span class="sub">{{ b.date }} · <span class="mono">{{ b.sha }}</span> · {{ b.harness }}</span>
+  </div>
+  {% if against %}
+  <label class="field">Against
+    <input id="against" list="againstlist" value="{{ against }}" style="width:200px" data-build="{{ b.file }}" data-default="{{ default_against }}"></label>
+  <datalist id="againstlist">{% for a in against_options %}<option value="{{ a }}"></option>{% endfor %}</datalist>
+  {% endif %}
+</div>
+
+<section class="kpis">
+  {% for k in kpis %}<div class="card kpi"><div class="l">{{ k.label }}</div><div class="v {{ k.cls }}">{{ k.value }}{% if k.note %} <small class="{{ k.note_cls }}">{{ k.note }}</small>{% endif %}</div></div>{% endfor %}
+</section>
+
+{% if against %}
+<section style="display:flex;flex-direction:column;gap:10px">
+  <h2>Broke against {{ against }}{% if broke|length > broke_shown|length %} <span class="n">{{ broke_shown|length }} of {{ broke|length }}</span>{% endif %}</h2>
+  {% for c in broke_shown %}
+  <article class="card case">
+    <div class="info">
+      <a href="{{ root }}g/{{ c.slug }}.html#{{ c.frame }}" class="tap g">{{ c.title }}</a>
+      <span style="font-size:14px">State {{ c.frame }} · {{ c.label }}{% if c.n %} · frame {{ c.n }}{% endif %}</span>
+      <span class="bb bad" style="font-size:14px">▼ {{ c.what }}</span>
+      <span class="grey" style="font-size:13px">{{ c.before }} in {{ against }}</span>
+    </div>
+    {% if c.pics %}
+    <div class="pics3">
+      <figure><img src="{{ root }}{{ c.pics.ref }}" alt="Golden picture" loading="lazy"><figcaption>Golden</figcaption></figure>
+      <figure><img src="{{ root }}{{ c.pics.run }}" alt="{{ b.name }} picture" loading="lazy"><figcaption>{{ b.name }}</figcaption></figure>
+      <figure><img src="{{ root }}{{ c.pics.heat }}" alt="Difference by size: yellow 1 to 2, orange 3 to 8, magenta over 8" loading="lazy"><figcaption>Δ 1–2 · 3–8 · &gt;8</figcaption></figure>
+    </div>
+    {% endif %}
+  </article>
+  {% else %}
+  <p class="sub" style="margin:0">Nothing</p>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section style="display:flex;flex-direction:column;gap:10px">
+  <h2>Platforms</h2>
+  <div class="card scroll">
+    <table>
+      <thead><tr><th class="stick">Platform</th><th>1×</th><th>2×</th><th>4× MSAA</th><th>Render passes per frame</th><th>Driver warnings</th></tr></thead>
+      <tbody>
+      {% for p in platforms %}
+        <tr>
+          <td class="stick"><span class="b">{{ p.name }}</span> <span class="grey" style="font-size:13px">{{ p.kind }}</span></td>
+          {% for c in p.cells %}<td><span class="b {{ c.cls }}">{{ c.text }}</span> <span class="bad bb" style="font-size:13px">{{ c.bad }}</span></td>{% endfor %}
+          <td class="mono" style="font-size:13px">{{ p.rp }}</td>
+          <td class="mono" style="font-size:13px">{{ p.warn }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% if hist %}
+<section class="card pad">
+  <h2>Frame time against {{ against }} <span class="n">{{ hist_n }} states, NVIDIA 1×</span></h2>
+  <div class="hist bars" role="img" aria-label="{{ hist_aria }}">
+    {% for h in hist %}<div class="bar"><span>{{ h.n }}</span><i style="height:{{ h.h }}px;background:{{ h.fill }}"></i></div>{% endfor %}
+  </div>
+  <div class="hist">{% for h in hist %}<span class="lab">{{ h.label }}</span>{% endfor %}</div>
+</section>
+{% endif %}
+
+<section style="display:flex;flex-direction:column;gap:12px">
+  <div class="head">
+    <h2>Games <span class="n" id="gcount"></span></h2>
+    <div class="row">
+      <label class="field">Game<input id="gfilter" list="glist" placeholder="All" style="width:240px"></label>
+      <label class="field">Frame time on<input id="perfplat" list="pplist" value="NVIDIA 1×" style="width:170px"></label>
+      <datalist id="glist">{% for g in games %}<option value="{{ g.title }}"></option>{% endfor %}</datalist>
+      <datalist id="pplist">{% for c in cells %}<option value="{{ c.label }}"></option>{% endfor %}</datalist>
+      <div role="group" aria-label="Sort" class="row" style="gap:6px">
+        <button type="button" class="btn on" data-sort="change" aria-pressed="true">{{ ck }}Largest change</button>
+        <button type="button" class="btn" data-sort="slowest" aria-pressed="false">{{ ck }}Slowest</button>
+        <button type="button" class="btn" data-sort="name" aria-pressed="false">{{ ck }}Name</button>
+      </div>
+    </div>
+  </div>
+  <div class="card scroll">
+    <table>
+      <thead>
+        <tr>
+          <th class="stick" rowspan="2" style="vertical-align:bottom">Game</th>
+          <th colspan="{{ hist_releases|length + 2 }}" class="grp">Frame time, ms</th>
+          <th colspan="4" class="grp">{{ b.name }}</th>
+          <th rowspan="2" class="r" style="vertical-align:bottom">States</th>
+        </tr>
+        <tr>
+          <th class="r">vs {{ against or 'n/a' }}</th>
+          {% for r in hist_releases %}<th class="mono r {{ 'ink' if r == b.name else 'grey' }}">{{ r }}</th>{% endfor %}
+          <th>{{ first_release }} → {{ b.name }}</th>
+          <th>NVIDIA</th><th>lavapipe</th><th>Adreno 740</th><th>Mali-G610</th>
+        </tr>
+      </thead>
+      <tbody id="gbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:10px">
+  <h2>Failing in {{ b.name }} <span class="n">{{ failing|length }}</span></h2>
+  {% if failing %}
+  <div class="card scroll">
+    <table>
+      <thead><tr><th class="stick">Game</th><th>State</th><th>Platform</th><th>Result</th><th>Since</th></tr></thead>
+      <tbody>
+      {% for f in failing %}
+        <tr><td class="stick ell"><a href="{{ root }}g/{{ f.slug }}.html#{{ f.frame }}" class="b">{{ f.title }}</a></td><td class="mono" style="font-size:13px">{{ f.frame }}</td><td>{{ f.label }}</td><td class="bb bad">{{ f.result }}</td><td>{% if f.since_link %}<a href="{{ f.since_link }}" class="mono" style="font-size:13px">{{ f.since }}</a>{% else %}<span class="mono" style="font-size:13px">{{ f.since }}</span>{% endif %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="sub" style="margin:0">Nothing</p>{% endif %}
+</section>
+{% endblock %}
+{% block data %}<script type="application/json" id="gdata">{{ gdata|safe }}</script>{% endblock %}
