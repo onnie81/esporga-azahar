@@ -1,0 +1,28 @@
+diff --git a/src/citra_libretro/libretro_vk.cpp b/src/citra_libretro/libretro_vk.cpp
+index 0a4c66e..52eec9a 100644
+--- a/src/citra_libretro/libretro_vk.cpp
++++ b/src/citra_libretro/libretro_vk.cpp
+@@ -704,6 +704,10 @@ void PresentWindow::Present(Frame* frame) {
+     persistent_libretro_image.create_info =
+         static_cast<VkImageViewCreateInfo>(output_view_create_info);
+ 
++    // The frontend copies the image as soon as it has it, so the frame's drawing must be on the
++    // queue by then; the worker may not have submitted it yet.
++    scheduler.WaitWorker();
++
+     vulkan_intf->set_image(vulkan_intf->handle, &persistent_libretro_image, 0, nullptr,
+                            instance.GetGraphicsQueueFamilyIndex());
+ 
+diff --git a/src/citra_libretro/libretro_vk.h b/src/citra_libretro/libretro_vk.h
+index d8a4f07..42518c3 100644
+--- a/src/citra_libretro/libretro_vk.h
++++ b/src/citra_libretro/libretro_vk.h
+@@ -149,7 +149,7 @@ private:
+ private:
+     Frontend::EmuWindow& emu_window;
+     const Instance& instance;
+-    [[maybe_unused]] Scheduler& scheduler;
++    Scheduler& scheduler;
+ 
+     // LibRetro output texture (replaces swapchain)
+     vk::Image output_image{};
