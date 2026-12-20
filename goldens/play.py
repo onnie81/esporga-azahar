@@ -104,7 +104,7 @@ def judge(d, start_png, start_ws, history, ws):
     motion = changed(f'{d}/270.png', png)
     a, b = screen.words_of(start_ws), screen.words_of(ws)
     moved = changed(start_png, png)
-    same_text = len(a) >= 2 and len(a & b) / len(a | b) >= 0.7
+    same_text = (len(a) >= 2 and len(a & b) / len(a | b) >= 0.7) or (bool(a) and a == b)
     same = moved < 0.02 or same_text
     still = moved < 0.005 or same_text
     novelty = min([changed(h, png) for h in history] or [1.0])
