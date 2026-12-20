@@ -1,7 +1,7 @@
 # Copyright © 2026 Danele Murua
 # SPDX-License-Identifier: MIT
 """Plays games on from golden states that show a menu, a name to enter or a cutscene, until they are in play. Each step
-plays up to 15 inputs for 300 frames from the state of the step before, all at once, reads the screens they end on
+plays up to 17 inputs for 300 frames from the state of the step before, all at once, reads the screens they end on
 (screen.py) and keeps the input that got furthest: in play, off the screen it started on, on a screen not seen before.
 Keyboards are finished with a letter and OK, questions are answered with the word that goes on, and No when Yes leads
 back to a menu or into wireless settings. A game is in play after two steps in a row end in play; the play state is the
@@ -70,16 +70,19 @@ def candidates(ws):
         c.append(('kb start', keys(lt, press(START, 90))))
     for w in bottom[:3]:
         c.append((f"tap {w['text'][:20]}", tap(w['x'], w['y'], 40)))
+    for w in screen.others(ws)[:2]:
+        c.append((f"tap {w['text'][:20]}", tap(w['x'], w['y'], 40)))
     c += [('down a', keys(press(DOWN, 40), press(A, 70))), ('left a', keys(press(LEFT, 40), press(A, 70))),
-          ('up a', keys(press(UP, 40), press(A, 70))), ('touch', ','.join(tap(200, 360, f) for f in range(40, 321, 40)))]
+          ('up a', keys(press(UP, 40), press(A, 70))), ('touch', ','.join(tap(200, 360, f) for f in range(40, 321, 40))),
+          ('touch corner', tap(330, 455, 40))]
     if not screen.words_of(ws):
-        c = [x for x in c if x[0] in ('a', 'a once', 'start a', 'start a1', 'move', 'touch', 'hold start')]
+        c = [x for x in c if x[0] in ('a', 'a once', 'start a', 'start a1', 'move', 'hold start', 'touch', 'touch corner')]
     seen, out = set(), []
     for name, k in c:
         if k not in seen:
             seen.add(k)
             out.append((name, k))
-    return out[:15]
+    return out[:17]
 
 
 def changed(a, b):

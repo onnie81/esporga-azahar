@@ -51,7 +51,8 @@ def like(t, g):
 GO_KB = ['ok', 'done', 'end', 'enter', 'confirm', 'decide', 'accept', 'finish']
 GO = ['new game', 'start', 'begin', 'continue', 'next', 'yes', 'play', 'skip', 'default', 'confirm', 'ok', 'story',
       'adventure', 'campaign', 'career', 'arcade', 'single', '1 player', 'quick', 'go', 'tap', 'touch', 'ready', 'agree',
-      'english', 'accept', 'proceed']
+      'english', 'accept', 'proceed', 'nuevo', 'nueva', 'nouveau', 'nouvelle', 'nuovo', 'neu', 'jugar', 'jouer',
+      'continuar', 'continuer', 'aceptar', 'si', 'oui', 'siguiente', 'suivant']
 AVOID = ['option', 'setting', 'delete', 'erase', 'credit', 'help', 'manual', 'extra', 'gallery', 'back', 'cancel', 'quit',
          'exit', 'online', 'wireless', 'streetpass', 'download', 'shop', 'record', 'sound', 'title', 'main menu', 'rotate',
          'symbol', 'phone', 'abc', 'tutorial', 'controls', 'how to']
@@ -100,6 +101,20 @@ def words_of(ws):
 
 def word_count(ws):
     return sum(len(norm(w['text']).split()) for w in ws)
+
+
+def others(ws):
+    """Words of the bottom screen that are neither in choices() nor to avoid, top to bottom: buttons with names of their own."""
+    picked = {id(w) for w in choices(ws)}
+    out = []
+    for w in ws:
+        t = norm(w['text'])
+        if id(w) in picked or w['y'] < 240 or not (40 <= w['x'] <= 360) or len(t) < 2 or len(t.split()) > 3:
+            continue
+        if any(a in t for a in AVOID) or t in ('no', 'cancel'):
+            continue
+        out.append(w)
+    return sorted(out, key=lambda w: (w['y'], w['x']))
 
 
 def summary(ws):
