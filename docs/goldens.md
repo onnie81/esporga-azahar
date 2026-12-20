@@ -12,7 +12,8 @@ goldens of commercial games are copies of parts of those games: keep them with y
 - The Esporga runner built for Linux, from the esporga-runner repo.
 - A harness core built with `build/build_core.sh linux` (the default patch set has everything the pipeline uses).
 - A Vulkan device. Pictures are compared only with pictures made on the same kind of device.
-- Python 3 with numpy and Pillow; zstandard to read the title ID of compressed (Z3DS) dumps.
+- Python 3 with numpy and Pillow; zstandard to read the title ID of compressed (Z3DS) dumps; rapidocr-onnxruntime
+  for `play.py`.
 - For games that need them, the system files Azahar uses (`sdmc`, `nand`, `sysdata`) in one folder, given as
   `--saves`. Every run starts from a copy of it.
 
@@ -77,6 +78,39 @@ frames 7200
 
 Inputs: `A B X Y L R ZL ZR START SELECT UP DOWN LEFT RIGHT`, `touch <x>,<y>` on the 320x240 bottom screen, `stick
 up|down|left|right`. `explore off` plays the keys only. `hint.py <key file>` shows what a file turns into.
+
+## Playing on to gameplay
+
+The exploration chooses states by what they draw, and many of them show a menu, a name to enter, a title screen or a
+cutscene. `play.py` plays such states on until the game is in play:
+
+```
+python3 goldens/play.py --runner esporga_runner --core out/linux/azahar_libretro.so \
+    --roms ~/3ds --goldens ~/goldens menus.txt ~/play-work
+python3 goldens/keep_play.py --runner esporga_runner --core out/linux/azahar_libretro.so \
+    --roms ~/3ds --goldens ~/goldens ~/play-work ~/goldens-play
+```
+
+`menus.txt` has a `<slug> <frame>` line for each golden state to play on from. Each step loads the state of the step
+before at frame 30, plays up to 15 inputs for 300 frames each, all at once, and keeps the one that got furthest.
+`screen.py` reads the text on the screens with OCR (rapidocr-onnxruntime): it finds keyboards, which get a letter and
+OK, and the words that go on (New Game, Start, Continue, Yes, OK), which get a touch when they are on the bottom
+screen. When Yes would go back to a menu, or into StreetPass, SpotPass or notifications, No goes on. The other inputs
+are A, START and A, the stick, a direction and A, and touches. An input scores for ending in play (frames that draw,
+a picture that moves, no menu text), for a screen not seen before, and against ending on the screen it started from,
+on a keyboard, on a menu or paused. A game is in play after two steps in a row end in play; the play state is the
+state the last of them started from, played with the input of that step. A run stopped part way goes on from the
+last step it kept.
+
+The runs only explore, so they can use any Vulkan device: by default the CPU device (lavapipe), which runs one game per
+two cores at once without the start-up cost a shared GPU has when many processes open it. `keep_play.py` takes the
+pictures on the device of the goldens and writes the play goldens: the same layout as a golden directory, with
+`pics/<frame>_x1a_<n>.png` and `x1b`, and a manifest whose states carry their `keys` and whose `chain` holds the input
+from the golden state, step by step. `esporga submit` plays a state's keys on its own.
+
+A state holds the host paths of the game's save archives. A core without the save path relocation of Azahar
+(`file_sys: Open the saves of a state made by another install`) cannot open the saves of a state made in another
+directory, and games that check their saves then stop: make play states with a core that has it.
 
 ## The golden directory
 
