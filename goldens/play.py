@@ -61,7 +61,7 @@ def candidates(ws):
     bottom = [w for w in ch if w['y'] >= 240 and 40 <= w['x'] <= 360]
     c = [('a', every(A, 40, 320, 30)), ('a once', press(A, 40)), ('start once', press(START, 40)),
          ('start a', keys(press(START, 40), every(A, 100, 320, 30))), ('start a1', keys(press(START, 40), press(A, 80))),
-         ('move', keys('40:a0/-32767*280', every(A, 60, 320, 60)))]
+         ('move', keys('40:a0/-32767*280', every(A, 60, 320, 60))), ('hold start', press(START, 40, 120))]
     if screen.keyboard(ws):
         letters = [w for w in ws if w['y'] >= 260 and len(w['text']) == 1 and w['text'].isalpha()]
         oks = [w for w in ch if screen.norm(w['text']).split(' ')[0] in screen.GO_KB]
@@ -73,7 +73,7 @@ def candidates(ws):
     c += [('down a', keys(press(DOWN, 40), press(A, 70))), ('left a', keys(press(LEFT, 40), press(A, 70))),
           ('up a', keys(press(UP, 40), press(A, 70))), ('touch', ','.join(tap(200, 360, f) for f in range(40, 321, 40)))]
     if not screen.words_of(ws):
-        c = [x for x in c if x[0] in ('a', 'a once', 'start a', 'start a1', 'move', 'touch')]
+        c = [x for x in c if x[0] in ('a', 'a once', 'start a', 'start a1', 'move', 'touch', 'hold start')]
     seen, out = set(), []
     for name, k in c:
         if k not in seen:

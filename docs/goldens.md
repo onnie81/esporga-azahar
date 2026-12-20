@@ -96,7 +96,7 @@ before at frame 30, plays up to 15 inputs for 300 frames each, all at once, and 
 `screen.py` reads the text on the screens with OCR (rapidocr-onnxruntime): it finds keyboards, which get a letter and
 OK, and the words that go on (New Game, Start, Continue, Yes, OK), which get a touch when they are on the bottom
 screen. When Yes would go back to a menu, or into StreetPass, SpotPass or notifications, No goes on. The other inputs
-are A, START and A, the stick, a direction and A, and touches. An input scores for ending in play (frames that draw,
+are A, START and A, START held (to skip a cutscene), the stick, a direction and A, and touches. An input scores for ending in play (frames that draw,
 a picture that moves, no menu text), for a screen not seen before, and against ending on the screen it started from,
 on a keyboard, on a menu or paused. A game is in play after two steps in a row end in play; the play state is the
 state the last of them started from, played with the input of that step. A run stopped part way goes on from the
